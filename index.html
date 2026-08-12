@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>تعلم الحروف العربية بالحيوانات</title>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حروف وحيوانات">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1B2A4A">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23FF6B5B'/%3E%3Ctext x='50' y='68' font-size='60' text-anchor='middle' font-family='Arial' fill='white'%3Eأ%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23FF6B5B'/%3E%3Ctext x='50' y='68' font-size='60' text-anchor='middle' font-family='Arial' fill='white'%3Eأ%3C/text%3E%3C/svg%3E">
+<link id="manifestLink" rel="manifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8EA;
+    --navy:#1B2A4A;
+    --coral:#FF6B5B;
+    --teal:#0AA789;
+    --gold:#FFC94B;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; height:100%; overflow:hidden;
+    background:var(--navy);
+    font-family:'Baloo 2','Cairo',sans-serif;
+    color:var(--navy);
+    overscroll-behavior:none;
+  }
+
+  #app{
+    position:fixed; inset:0;
+    display:flex; flex-direction:column;
+    background:var(--cream);
+  }
+
+  .progress{
+    display:flex; gap:4px;
+    padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;
+    background:var(--navy);
+  }
+  .progress .seg{
+    flex:1; height:4px; border-radius:2px;
+    background:rgba(255,255,255,0.25);
+    overflow:hidden;
+  }
+  .progress .seg.done{background:var(--gold);}
+  .progress .seg.current{background:var(--coral);}
+
+  .topbar{
+    background:var(--navy);
+    color:white;
+    text-align:center;
+    padding:2px 10px 12px;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.5px;
+  }
+  .topbar .counter{color:var(--gold); font-family:'Cairo',sans-serif;}
+
+  .page{
+    flex:1;
+    display:flex; flex-direction:column;
+    position:relative;
+    transform-style:preserve-3d;
+    perspective:1200px;
+    background:var(--cream);
+    overflow:hidden;
+  }
+  .page.flipping{ animation: flipTurn .46s ease-in-out; }
+  @keyframes flipTurn{
+    0%{transform:rotateY(0deg);}
+    50%{transform:rotateY(88deg);}
+    50.1%{transform:rotateY(-88deg);}
+    100%{transform:rotateY(0deg);}
+  }
+
+  .photo-zone{
+    position:relative;
+    flex:1;
+    min-height:0;
+    background:linear-gradient(160deg, var(--teal), #087a63);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  .photo-zone img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .photo-zone .emoji-fallback{
+    font-size:min(38vw,220px);
+    filter:drop-shadow(0 8px 0 rgba(0,0,0,0.12));
+  }
+  .letter-badge{
+    position:absolute;
+    top:14px; inset-inline-start:14px;
+    background:var(--coral);
+    color:white;
+    border:3px solid white;
+    border-radius:16px;
+    font-family:'Cairo',sans-serif;
+    font-weight:900;
+    font-size:34px;
+    line-height:1;
+    padding:8px 16px 12px;
+    box-shadow:0 4px 0 rgba(0,0,0,0.15);
+    z-index:3;
+  }
+  .letter-name{
+    position:absolute;
+    top:20px; inset-inline-end:16px;
+    background:rgba(27,42,74,0.55);
+    color:white;
+    padding:5px 12px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:700;
+    z-index:3;
+  }
+  .tap-hint{
+    position:absolute;
+    bottom:12px; inset-inline-end:16px;
+    color:white;
+    background:rgba(27,42,74,0.55);
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:700;
+    display:flex; align-items:center; gap:4px;
+    pointer-events:none;
+    z-index:3;
+  }
+  .prev-arrow{
+    position:absolute;
+    top:50%; inset-inline-start:8px;
+    transform:translateY(-50%);
+    width:38px;height:38px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.85);
+    color:var(--navy);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+    box-shadow:0 3px 0 rgba(0,0,0,0.15);
+    z-index:5;
+  }
+
+  .info{
+    flex:0 0 auto;
+    background:var(--cream);
+    padding:16px 20px calc(env(safe-area-inset-bottom,0px) + 18px);
+    text-align:center;
+    border-top:4px solid var(--gold);
+  }
+  .info .animal-ar{
+    font-family:'Cairo',sans-serif;
+    font-weight:900;
+    font-size:30px;
+    color:var(--navy);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+  }
+  .info .animal-en{
+    font-size:14px;
+    font-weight:700;
+    color:#7a869e;
+    margin-top:2px;
+  }
+  .speak-btn{
+    background:var(--gold);
+    border:3px solid var(--navy);
+    border-radius:50%;
+    width:38px;height:38px;
+    font-size:16px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+
+  #install-banner{
+    position:fixed;
+    left:12px; right:12px;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 12px);
+    background:var(--navy);
+    color:white;
+    padding:12px 14px;
+    border-radius:16px;
+    font-size:13px;
+    font-weight:700;
+    display:none;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    z-index:50;
+    box-shadow:0 6px 20px rgba(0,0,0,0.3);
+  }
+  #install-banner button{
+    background:var(--gold);
+    border:none;
+    border-radius:10px;
+    padding:8px 12px;
+    font-weight:800;
+    font-family:'Cairo',sans-serif;
+    cursor:pointer;
+  }
+  #install-banner .close-x{
+    background:transparent;color:white;font-size:18px;padding:0 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .page.flipping{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="progress" id="progress"></div>
+  <div class="topbar">تعلم الحروف العربية بالحيوانات — <span class="counter" id="counterText">١ / ٢٨</span></div>
+
+  <div class="page" id="page">
+    <div class="photo-zone" id="photoZone">
+      <div class="letter-badge" id="letterBadge"></div>
+      <div class="letter-name" id="letterName"></div>
+      <img id="photoImg" alt="">
+      <div class="emoji-fallback" id="emojiFallback" style="display:none;"></div>
+      <div class="prev-arrow" id="prevArrow">›</div>
+      <div class="tap-hint">اضغط للحرف اللي بعده ⟵</div>
+    </div>
+    <div class="info">
+      <div class="animal-ar">
+        <span class="speak-btn" id="speakBtn">🔊</span>
+        <span id="animalAr"></span>
+      </div>
+      <div class="animal-en" id="animalEn"></div>
+    </div>
+  </div>
+</div>
+
+<div id="install-banner">
+  <span>📲 ثبّت اللعبة على شاشة تليفونك زي أي تطبيق</span>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <button id="installBtn">تثبيت</button>
+    <button class="close-x" id="closeInstall">✕</button>
+  </div>
+</div>
+
+<script>
+const FP = (name) => `https://commons.wikimedia.org/wiki/Special:FilePath/${name}?width=900`;
+
+const data = [
+  {letter:"ا", name:"أَلِف", animalAr:"أَسَد", animalEn:"Lion", emoji:"🦁", file:"Lion waiting in Namibia.jpg"},
+  {letter:"ب", name:"باء", animalAr:"بَطَّة", animalEn:"Duck", emoji:"🦆", file:"Duck.JPG"},
+  {letter:"ت", name:"تاء", animalAr:"تِمْساح", animalEn:"Crocodile", emoji:"🐊", file:"Nile crocodile head.jpg"},
+  {letter:"ث", name:"ثاء", animalAr:"ثَعْلَب", animalEn:"Fox", emoji:"🦊", file:"Red fox.jpg"},
+  {letter:"ج", name:"جيم", animalAr:"جَمَل", animalEn:"Camel", emoji:"🐫", file:"Camel.jpg"},
+  {letter:"ح", name:"حاء", animalAr:"حِصان", animalEn:"Horse", emoji:"🐴", file:"A horse grazing in the sunshine.jpg"},
+  {letter:"خ", name:"خاء", animalAr:"خَروف", animalEn:"Sheep", emoji:"🐑", file:"Sheep in Kurdistan.jpg"},
+  {letter:"د", name:"دال", animalAr:"دُبّ", animalEn:"Bear", emoji:"🐻", file:"Brown bear.jpg"},
+  {letter:"ذ", name:"ذال", animalAr:"ذِئْب", animalEn:"Wolf", emoji:"🐺", file:"Wolf.jpg"},
+  {letter:"ر", name:"راء", animalAr:"راكون", animalEn:"Raccoon", emoji:"🦝", file:"Raccoon (Procyon lotor), portrait.jpg"},
+  {letter:"ز", name:"زاي", animalAr:"زَرافة", animalEn:"Giraffe", emoji:"🦒", file:"Giraffe.jpg"},
+  {letter:"س", name:"سين", animalAr:"سُلَحْفاة", animalEn:"Turtle", emoji:"🐢", file:"Turtle.jpg"},
+  {letter:"ش", name:"شين", animalAr:"شاهين", animalEn:"Falcon", emoji:"🦅", file:"Peregrine falcon.jpg"},
+  {letter:"ص", name:"صاد", animalAr:"صيصان", animalEn:"Chick", emoji:"🐥", file:"Chick.jpg"},
+  {letter:"ض", name:"ضاد", animalAr:"ضِفْدَع", animalEn:"Frog", emoji:"🐸", file:"Frog.jpg"},
+  {letter:"ط", name:"طاء", animalAr:"طاووس", animalEn:"Peacock", emoji:"🦚", file:"Peacock.jpg"},
+  {letter:"ظ", name:"ظاء", animalAr:"ظَبْي", animalEn:"Deer", emoji:"🦌", file:"Deer.jpg"},
+  {letter:"ع", name:"عين", animalAr:"عَنْكَبوت", animalEn:"Spider", emoji:"🕷️", file:"Spider.jpg"},
+  {letter:"غ", name:"غين", animalAr:"غُراب", animalEn:"Crow", emoji:"🐦‍⬛", file:"Crow.jpg"},
+  {letter:"ف", name:"فاء", animalAr:"فيل", animalEn:"Elephant", emoji:"🐘", file:"Elephant.jpg"},
+  {letter:"ق", name:"قاف", animalAr:"قِرْد", animalEn:"Monkey", emoji:"🐒", file:"Monkey.jpg"},
+  {letter:"ك", name:"كاف", animalAr:"كَلْب", animalEn:"Dog", emoji:"🐶", file:"Dog.jpg"},
+  {letter:"ل", name:"لام", animalAr:"لاما", animalEn:"Llama", emoji:"🦙", file:"Llama.jpg"},
+  {letter:"م", name:"ميم", animalAr:"ماعِز", animalEn:"Goat", emoji:"🐐", file:"Goat.jpg"},
+  {letter:"ن", name:"نون", animalAr:"نَمِر", animalEn:"Tiger", emoji:"🐯", file:"Tiger.jpg"},
+  {letter:"هـ", name:"هاء", animalAr:"هُدْهُد", animalEn:"Hoopoe", emoji:"🐦", file:"Hoopoe.jpg"},
+  {letter:"و", name:"واو", animalAr:"وَطْواط", animalEn:"Bat", emoji:"🦇", file:"Fruit bat.jpg"},
+  {letter:"ي", name:"ياء", animalAr:"يَمامة", animalEn:"Dove", emoji:"🕊️", file:"Dove.jpg"},
+];
+
+let idx = 0;
+const page = document.getElementById('page');
+const photoZone = document.getElementById('photoZone');
+const photoImg = document.getElementById('photoImg');
+const emojiFallback = document.getElementById('emojiFallback');
+const letterBadge = document.getElementById('letterBadge');
+const letterName = document.getElementById('letterName');
+const animalAr = document.getElementById('animalAr');
+const animalEn = document.getElementById('animalEn');
+const counterText = document.getElementById('counterText');
+const progressEl = document.getElementById('progress');
+const speakBtn = document.getElementById('speakBtn');
+const prevArrow = document.getElementById('prevArrow');
+const arabicDigits = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+const toArabicNum = n => String(n).split('').map(d=>arabicDigits[+d]).join('');
+
+function buildProgress(){
+  progressEl.innerHTML = '';
+  data.forEach((_, i) => {
+    const seg = document.createElement('div');
+    seg.className = 'seg';
+    seg.id = 'seg'+i;
+    progressEl.appendChild(seg);
+  });
+}
+function updateProgress(){
+  data.forEach((_, i) => {
+    const seg = document.getElementById('seg'+i);
+    seg.className = 'seg' + (i < idx ? ' done' : i === idx ? ' current' : '');
+  });
+}
+
+function render(){
+  const item = data[idx];
+  letterBadge.textContent = item.letter;
+  letterName.textContent = item.name;
+  animalAr.textContent = item.animalAr;
+  animalEn.textContent = item.animalEn;
+  emojiFallback.style.display = 'none';
+  photoImg.style.display = 'block';
+  photoImg.src = FP(item.file.replace(/ /g, '_'));
+  photoImg.onerror = () => {
+    photoImg.style.display = 'none';
+    emojiFallback.textContent = item.emoji;
+    emojiFallback.style.display = 'flex';
+  };
+  counterText.textContent = `${toArabicNum(idx+1)} / ${toArabicNum(data.length)}`;
+  prevArrow.style.visibility = idx === 0 ? 'hidden' : 'visible';
+  updateProgress();
+}
+
+function flipTo(newIdx){
+  if(newIdx < 0 || newIdx >= data.length || newIdx === idx) return;
+  page.classList.add('flipping');
+  setTimeout(() => { idx = newIdx; render(); }, 230);
+  setTimeout(() => { page.classList.remove('flipping'); }, 470);
+}
+
+function speak(text){
+  if(!window.speechSynthesis) return;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'ar-SA';
+  utter.rate = 0.8;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utter);
+}
+
+photoZone.addEventListener('click', (e) => {
+  if(e.target.closest('.prev-arrow')) return;
+  flipTo(idx + 1 >= data.length ? 0 : idx + 1);
+});
+prevArrow.addEventListener('click', (e) => {
+  e.stopPropagation();
+  flipTo(idx - 1);
+});
+speakBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const item = data[idx];
+  speak(`${item.letter} .. ${item.animalAr}`);
+});
+
+let touchStartX = null;
+page.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, {passive:true});
+page.addEventListener('touchend', (e) => {
+  if(touchStartX === null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if(Math.abs(dx) > 50){
+    if(dx < 0) flipTo(idx + 1 >= data.length ? 0 : idx + 1);
+    else flipTo(idx - 1);
+  }
+  touchStartX = null;
+}, {passive:true});
+
+buildProgress();
+render();
+
+const manifest = {
+  name: "تعلم الحروف العربية بالحيوانات",
+  short_name: "حروف وحيوانات",
+  start_url: ".",
+  display: "standalone",
+  orientation: "portrait",
+  background_color: "#1B2A4A",
+  theme_color: "#1B2A4A",
+  icons: [
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23FF6B5B'/%3E%3Ctext x='96' y='128' font-size='110' text-anchor='middle' font-family='Arial' fill='white'%3Eأ%3C/text%3E%3C/svg%3E", sizes:"192x192", type:"image/svg+xml" },
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23FF6B5B'/%3E%3Ctext x='256' y='340' font-size='300' text-anchor='middle' font-family='Arial' fill='white'%3Eأ%3C/text%3E%3C/svg%3E", sizes:"512x512", type:"image/svg+xml" }
+  ]
+};
+const manifestBlob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+document.getElementById('manifestLink').href = URL.createObjectURL(manifestBlob);
+
+let deferredPrompt = null;
+const banner = document.getElementById('install-banner');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  banner.style.display = 'flex';
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  banner.style.display = 'none';
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  }
+});
+document.getElementById('closeInstall').addEventListener('click', () => {
+  banner.style.display = 'none';
+});
+</script>
+</body>
+</html>
+
